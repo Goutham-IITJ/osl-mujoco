@@ -39,7 +39,7 @@ def save_csv(path, rows):
         writer.writerows(rows)
 
 
-def metrics(rows, steps):
+def metrics(rows, steps, step_target_deg=15., joint_name='knee'):
     rms = lambda values: math.sqrt(sum(x*x for x in values)/len(values))
     tail = [r for r in rows if r['source_time_s'] >= .5]
     out = dict(pairs=len(rows), rms_difference_deg=rms([r['difference_deg'] for r in rows]),
@@ -50,7 +50,7 @@ def metrics(rows, steps):
         tail_rms_difference_deg=rms([r['difference_deg'] for r in tail]),
         clipped_steps=sum(r['current_clipped'] for r in steps),
         belt_fit_exceeded_steps=sum(r['belt_fit_exceeded'] for r in steps))
-    for key in ('current_requested_A','current_applied_A','knee_drive_torque_Nm',
+    for key in ('current_requested_A','current_applied_A',joint_name+'_drive_torque_Nm',
                 'belt_actuator_torque_Nm','belt_deflection_rad'):
         out['peak_abs_'+key] = max(abs(r[key]) for r in steps)
     def crossing(threshold):
@@ -58,7 +58,7 @@ def metrics(rows, steps):
             if a['sim_angle_deg'] < threshold <= b['sim_angle_deg']:
                 f=(threshold-a['sim_angle_deg'])/(b['sim_angle_deg']-a['sim_angle_deg'])
                 return a['source_time_s']+f*(b['source_time_s']-a['source_time_s'])
-    lo,hi=crossing(1.5),crossing(13.5)
+    lo,hi=crossing(.1*step_target_deg),crossing(.9*step_target_deg)
     out['rise_10_90_ms']=(hi-lo)*1000 if lo is not None and hi is not None else None
     out['phase_lag']='Not reported: a single step, not a periodic gait cycle'
     return out
