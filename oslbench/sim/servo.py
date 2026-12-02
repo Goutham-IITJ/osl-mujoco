@@ -1,5 +1,5 @@
 """
-oslbench.simulation -- the physics loop.  ONE implementation, used by the quantitative
+oslbench.sim.servo -- the physics loop.  ONE implementation, used by the quantitative
 benchmark, the gain sweep, the live viewer and the recorder.
 
 READ `step()` AND YOU HAVE READ THE EXPERIMENT:
@@ -14,7 +14,7 @@ WHY ONE IMPLEMENTATION MATTERS
     The live demo used to have its own copy of that loop.  Two copies can drift, and
     then "the demo shows the same experiment" is a promise rather than a fact.  Now the
     viewer calls this same `step()`, so it CANNOT be running a different controller.
-    `oslbench.viewer.consistency_check` still re-proves it numerically for the meeting.
+    `oslbench.presentation.viewer.consistency_check` still re-proves it numerically for the meeting.
 
 WHAT THIS FILE DOES NOT DO
     No plotting, no metrics, no CSV.  It returns state; other modules interpret it.
@@ -124,7 +124,7 @@ class RunResult:
 class BenchSimulation:
     """The bench, its controller, and the loop that couples them.
 
-        bench    an oslbench.model.BenchModel
+        bench    an oslbench.sim.model.BenchModel
         knee     the PDController under test (Kp = 600, Kd = 17.253 by default)
         ankle    the ankle's own authored servo, installed unchanged
 
