@@ -1,5 +1,5 @@
 """
-oslbench.viewer -- LIVE visualisation.  Visualisation ONLY.
+oslbench.presentation.viewer -- LIVE visualisation.  Visualisation ONLY.
 
 This module opens windows, aims a camera, paces frames and records video.  It contains
 no control law and no plant.  Every joint command it issues goes through
